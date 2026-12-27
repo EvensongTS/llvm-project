@@ -864,8 +864,8 @@ void createUniquePath(const Twine &Model, SmallVectorImpl<char> &ResultPath,
   SmallString<128> ModelStorage;
   Model.toVector(ModelStorage);
 
-  assert(llvm::is_contained(ModelStorage, '%') &&
-         "createUniquePath: Model must contain at least one '%'");
+  assert(sys::path::filename(ModelStorage).contains('%') &&
+         "createUniquePath: Model's file name must contain at least one '%'");
 
   if (MakeAbsolute) {
     // Make model absolute by prepending a temp directory if it's not already.
@@ -881,8 +881,9 @@ void createUniquePath(const Twine &Model, SmallVectorImpl<char> &ResultPath,
   ResultPath.push_back(0);
   ResultPath.pop_back();
 
-  // Replace '%' with random chars.
-  for (unsigned i = 0, e = ModelStorage.size(); i != e; ++i) {
+  // Replace '%' in the file name with random chars.
+  size_t e = ModelStorage.size();
+  for (size_t i = e - sys::path::filename(ModelStorage).size(); i != e; ++i) {
     if (ModelStorage[i] == '%')
       ResultPath[i] = "0123456789abcdef"[sys::Process::GetRandomNumber() & 15];
   }

@@ -1143,6 +1143,22 @@ TEST_F(FileSystemTest, TempFileCollisions) {
     cantFail(T.discard());
 }
 
+TEST_F(FileSystemTest, UniqueFileInPercentDirectory) {
+  SmallString<128> Directory(TestDirectory);
+  path::append(Directory, "100%41");
+  ASSERT_NO_ERROR(fs::create_directory(Directory));
+
+  int FD;
+  SmallString<128> Result;
+  ASSERT_NO_ERROR(
+      fs::createUniqueFile(Twine(Directory) + "/a%b%%", FD, Result));
+  EXPECT_EQ(path::parent_path(Result), Directory);
+  EXPECT_FALSE(path::filename(Result).contains('%'));
+  ::close(FD);
+  ASSERT_NO_ERROR(fs::remove(Result));
+  ASSERT_NO_ERROR(fs::remove(Directory));
+}
+
 TEST_F(FileSystemTest, CreateDir) {
   ASSERT_NO_ERROR(fs::create_directory(Twine(TestDirectory) + "foo"));
   ASSERT_NO_ERROR(fs::create_directory(Twine(TestDirectory) + "foo"));

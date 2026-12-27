@@ -832,8 +832,9 @@ enum OpenFlags : unsigned {
 /// Create a potentially unique file name but does not create it.
 ///
 /// Generates a unique path suitable for a temporary file but does not
-/// open or create the file. The name is based on \a Model with '%'
-/// replaced by a random char in [0-9a-f]. If \a MakeAbsolute is true
+/// open or create the file. The name is based on \a Model with '%' in its
+/// last component replaced by a random char in [0-9a-f]. A '%' in a directory
+/// is part of that directory's name. If \a MakeAbsolute is true
 /// then the system's temp directory is prepended first. If \a MakeAbsolute
 /// is false the current directory will be used instead.
 ///
@@ -844,7 +845,8 @@ enum OpenFlags : unsigned {
 ///
 /// Example: clang-%%-%%-%%-%%-%%.s => clang-a0-b1-c2-d3-e4.s
 ///
-/// @param Model Name to base unique path off of. Must contain at least one '%'.
+/// @param Model Name to base unique path off of. Its last component must
+/// contain at least one '%'.
 /// @param ResultPath Set to the file's path.
 /// @param MakeAbsolute Whether to use the system temp directory.
 LLVM_ABI void createUniquePath(const Twine &Model,
