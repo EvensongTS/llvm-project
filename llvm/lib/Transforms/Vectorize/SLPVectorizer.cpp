@@ -14014,8 +14014,19 @@ uint64_t BoUpSLP::getNumVectorInsts(bool HasTreeLoop) {
   for (const auto &VecAndScale : GatherExtractSourceVecs)
     Total = SaturatingAdd(Total, VecAndScale.second);
   // Count extract instructions from ExternalUses, skipping insertelements
-  // (those get folded into shuffles, not real extracts).
-  SmallPtrSet<Value *, 8> CountedExtracts;
+  // (those get folded into shuffles, not real extracts). When the tree carries
+  // a vector from one iteration to the next, its extracts lie on that chain
+  // and count as often as their most frequent user runs. Other extracts often
+  // vanish once the neighbouring tree is a vector too.
+  const bool CarriesVector =
+      HasTreeLoop &&
+      any_of(VectorizableTree, [&](const std::unique_ptr<TreeEntry> &TE) {
+        return !TE->isGather() && TE->hasState() &&
+               TE->getOpcode() == Instruction::PHI &&
+               !DeletedNodes.contains(TE.get()) &&
+               !TransformedToGatherNodes.contains(TE.get());
+      });
+  SmallDenseMap<Value *, uint64_t, 8> Extracts;
   for (const ExternalUser &EU : ExternalUses) {
     if (isa_and_nonnull<InsertElementInst>(EU.User))
       continue;
@@ -14029,10 +14040,14 @@ uint64_t BoUpSLP::getNumVectorInsts(bool HasTreeLoop) {
       continue;
     if (ExternalUsesAsOriginalScalar.contains(EU.Scalar))
       continue;
-    if (!CountedExtracts.insert(EU.Scalar).second)
-      continue;
-    ++Total;
+    uint64_t &Scale = Extracts.try_emplace(EU.Scalar, 1).first->second;
+    if (CarriesVector)
+      Scale = std::max(Scale, getScaleToLoopIterations(
+                                  EU.E, EU.Scalar,
+                                  dyn_cast_or_null<Instruction>(EU.User)));
   }
+  for (const auto &ScalarAndScale : Extracts)
+    Total = SaturatingAdd(Total, ScalarAndScale.second);
   return Total;
 }
 
