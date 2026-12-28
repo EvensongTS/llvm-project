@@ -288,7 +288,7 @@ class LCMain final : public LoadCommand {
     else
       c->entryoff = config->entry->getVA() - in.header->addr;
 
-    c->stacksize = 0;
+    c->stacksize = config->stackSize;
   }
 };
 

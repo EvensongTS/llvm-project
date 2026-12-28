@@ -1863,6 +1863,15 @@ bool link(ArrayRef<const char *> argsArr, llvm::raw_ostream &stdoutOS,
     target->pageZeroSize = pagezeroSize;
   }
 
+  if (args.hasArg(OPT_stack_size)) {
+    config->stackSize = args::getHex(args, OPT_stack_size, 0);
+    if (config->outputType != MH_EXECUTE)
+      error("-stack_size can only be used when creating executable files");
+    else if (!isAligned(Align(target->getPageSize()), config->stackSize))
+      error("-stack_size must be a multiple of the page size 0x" +
+            Twine::utohexstr(target->getPageSize()));
+  }
+
   config->osoPrefix = args.getLastArgValue(OPT_oso_prefix);
   if (!config->osoPrefix.empty()) {
     // The max path length is 4096, in theory. However that seems quite long

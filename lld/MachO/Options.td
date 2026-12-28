@@ -586,7 +586,6 @@ def pagezero_size : Separate<["-"], "pagezero_size">,
 def stack_size : Separate<["-"], "stack_size">,
     MetaVarName<"<size>">,
     HelpText<"Maximum hex stack size for the main thread in a program. (default is 8MB)">,
-    Flags<[HelpHidden]>,
     Group<grp_main>;
 def allow_stack_execute : Flag<["-"], "allow_stack_execute">,
     HelpText<"Mark stack segment as executable">,

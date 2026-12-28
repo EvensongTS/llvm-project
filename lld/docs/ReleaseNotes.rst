@@ -171,6 +171,7 @@ MachO Improvements
   (`#193367 <https://github.com/llvm/llvm-project/pull/193367>`_)
 * Alphabetically sort LC_LINKER_OPTIONS before processing to match Apple linker behavior
   (`#201604 https://github.com/llvm/llvm-project/pull/201604`)
+* ``-stack_size`` sets the size of the main thread's stack in ``LC_MAIN``.
 
 WebAssembly Improvements
 ------------------------
