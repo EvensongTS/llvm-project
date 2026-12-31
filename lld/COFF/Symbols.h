@@ -436,7 +436,7 @@ private:
 class DefinedLocalImport : public Defined {
 public:
   DefinedLocalImport(COFFLinkerContext &ctx, StringRef n, Defined *s)
-      : Defined(DefinedLocalImportKind, n),
+      : Defined(DefinedLocalImportKind, n), wrappedSym(s),
         data(make<LocalImportChunk>(ctx, s)) {}
 
   static bool classof(const Symbol *s) {
@@ -445,6 +445,9 @@ public:
 
   uint64_t getRVA() { return data->getRVA(); }
   Chunk *getChunk() { return data; }
+
+  // The "foo" that "__imp_foo" points to.
+  Defined *wrappedSym;
 
 private:
   LocalImportChunk *data;
