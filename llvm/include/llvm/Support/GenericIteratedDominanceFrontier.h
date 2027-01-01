@@ -81,10 +81,21 @@ public:
   /// live on entry to the block.   This is used to prune the IDF calculation to
   /// not include blocks where any phi insertion would be dead.
   ///
+  /// \p Closed states that every predecessor of a block in the set is in the
+  /// set itself or defines the value, which holds for a set found by walking
+  /// backwards from the uses to the definitions. The calculation then leaves out
+  /// the dominator subtrees of blocks outside the set, so its time depends on
+  /// where the value is live and not on the size of the function. This loses no
+  /// phi: if a block in such a subtree branches to a live-in block, the value it
+  /// passes on is defined, or merged by a phi, inside the subtree, and the walk
+  /// from there finds the branch.
+  ///
   /// Note: This set *must* live for the entire lifetime of the IDF calculator.
-  void setLiveInBlocks(const SmallPtrSetImpl<NodeTy *> &Blocks) {
+  void setLiveInBlocks(const SmallPtrSetImpl<NodeTy *> &Blocks,
+                       bool Closed = false) {
     LiveInBlocks = &Blocks;
     useLiveIn = true;
+    isLiveInClosed = Closed;
   }
 
   /// Reset the live-in block set to be empty, and tell the IDF
@@ -92,6 +103,7 @@ public:
   void resetLiveInBlocks() {
     LiveInBlocks = nullptr;
     useLiveIn = false;
+    isLiveInClosed = false;
   }
 
   /// Calculate iterated dominance frontiers
@@ -106,6 +118,7 @@ private:
   DominatorTreeBase<NodeTy, IsPostDom> &DT;
   ChildrenGetterTy ChildrenGetter;
   bool useLiveIn = false;
+  bool isLiveInClosed = false;
   const SmallPtrSetImpl<NodeTy *> *LiveInBlocks;
   const SmallPtrSetImpl<NodeTy *> *DefBlocks;
 };
@@ -201,6 +214,8 @@ void IDFCalculatorBase<NodeTy, IsPostDom>::calculate(
         DoWork(Succ);
 
       for (auto DomChild : *Node) {
+        if (isLiveInClosed && !LiveInBlocks->count(DomChild->getBlock()))
+          continue;
         if (VisitedWorklist.insert(DomChild).second)
           Worklist.push_back(DomChild);
       }

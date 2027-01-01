@@ -156,7 +156,7 @@ void MachineIDFSSAUpdater::calculate() {
   SmallVector<MachineBasicBlock *, 4> IDFBlocks;
   SmallPtrSet<MachineBasicBlock *, 4> LiveInBlocks;
   computeLiveInBlocks(UsingBlocks, DefBlocks, LiveInBlocks);
-  IDF.setLiveInBlocks(LiveInBlocks);
+  IDF.setLiveInBlocks(LiveInBlocks, /*Closed=*/true);
   IDF.calculate(IDFBlocks);
 
   // Reserve sufficient buckets to prevent map growth. [1]

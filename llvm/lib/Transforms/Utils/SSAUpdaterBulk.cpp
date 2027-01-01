@@ -135,7 +135,7 @@ void SSAUpdaterBulk::RewriteAllUses(DominatorTree *DT,
     SmallVector<BasicBlock *, 32> IDFBlocks;
     SmallPtrSet<BasicBlock *, 32> LiveInBlocks;
     ComputeLiveInBlocks(UsingBlocks, DefBlocks, LiveInBlocks, PredCache);
-    IDF.setLiveInBlocks(LiveInBlocks);
+    IDF.setLiveInBlocks(LiveInBlocks, /*Closed=*/true);
     IDF.calculate(IDFBlocks);
 
     // Reserve sufficient buckets to prevent map growth. [1]
